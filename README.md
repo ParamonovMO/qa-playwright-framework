@@ -1,39 +1,31 @@
-# QA Playwright Framework
+# UI-автотесты SauceDemo
 
-Автоматизированные UI-тесты на **Python + Playwright** с отчётами **Allure** и прогоном в **GitHub Actions**.
+UI-регрессия демонстрационного магазина [SauceDemo](https://www.saucedemo.com/) на Python, Playwright и pytest. Репозиторий включает автоматизированные сценарии и [отчёт об исследовательском тестировании](docs/bug-hunt-saucedemo.md) каталога и корзины.
 
-[![Tests](https://github.com/ParamonovMO/qa-playwright-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/ParamonovMO/qa-playwright-framework/actions/workflows/tests.yml)
+## Покрытие
 
-## Стек
+| Область | Проверки |
+| --- | --- |
+| Авторизация | Успешный вход, неверный пароль, заблокированная учётная запись. |
+| Корзина | Изменение счётчика при добавлении и удалении товара. |
+| Оформление заказа | От добавления товара в корзину до страницы подтверждения. |
 
-| Слой            | Технологии                                  |
-|-----------------|---------------------------------------------|
-| Автоматизация   | Python, Playwright, Pytest                  |
-| Отчётность      | Allure (steps, attachments, скриншоты при падении) |
-| Архитектура     | Page Object, фикстуры, параметризация        |
-| CI              | GitHub Actions: прогон тестов → Allure-отчёт в артефактах |
+Набор запускается в Chromium в headless-режиме. Используются демонстрационные учётные записи из [config/settings.py](config/settings.py). Адрес можно переопределить через `BASE_URL` для совместимого стенда. Проверки работы платёжных систем и других браузеров в набор не входят.
 
-## Запуск локально
+## Локальный запуск
+
+Рекомендуется Python 3.12, как в CI. Из корня репозитория в виртуальном окружении выполните следующие команды.
 
 ```bash
-pip install -r requirements.txt
-playwright install chromium
-
-pytest tests --alluredir=allure-results
-allure serve allure-results
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+python -m pytest tests --alluredir=allure-results
 ```
 
-## Что покрывают тесты
+С установленным Allure CLI откройте отчёт командой `allure serve allure-results`.
 
-- Авторизация: валидные и невалидные данные, заблокированный пользователь
-- Корзина: добавление/удаление товаров, счётчик
-- Полный сценарий покупки: каталог → корзина → оформление → подтверждение заказа
+## Как устроены тесты
 
-## Структура
-
-```
-├── config/settings.py      # URL приложения и тестовые пользователи
-├── pages/                  # Page Object'ы (base, login, inventory, cart, checkout)
-├── tests/                  # тесты и фикстуры (conftest.py)
-└── .github/workflows/      # CI: прогон и Allure-отчёт
-```
+- [pages](pages) — Page Object для входа, каталога, корзины и оформления заказа.
+- [tests/conftest.py](tests/conftest.py) — новый браузерный контекст для каждого теста, фикстура авторизации и скриншот в Allure при падении на этапе выполнения теста.
+- [GitHub Actions](https://github.com/ParamonovMO/qa-playwright-framework/actions/workflows/tests.yml) — прогоны при push в `main`, pull request и по ручному запуску. Отчёт доступен в артефакте `allure-report`.
